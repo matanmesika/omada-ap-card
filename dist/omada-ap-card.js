@@ -1,6 +1,6 @@
 // omada-ap-card.js — a Home Assistant card for a TP-Link Omada access point (TP-Link Omada Open API integration).
 (() => {
-const CARD_VERSION = '1.0.0';
+const CARD_VERSION = '1.0.1';
 const STYLE = `
   /* Colours, surfaces, borders, corners and font come from the HA theme; the fallbacks only apply when the theme has none.
      The accent can be set from the theme with --netcard-accent. */
@@ -186,6 +186,8 @@ const PROFILE = {
   accent: '#0c5c5c',
   logo: 'data:image/webp;base64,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',
   photo: 'data:image/webp;base64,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',
+  // Entities matched by the end of their unique id: only this integration's registry entries are read for them.
+  uniqueIds: false,
   photoAlt: 'Omada access point',
   ramLabel: 'MEMORY',
   notFound: 'No Omada access point found. Add the TP-Link Omada Open API integration, or pick the access point in the card editor.',
@@ -340,13 +342,23 @@ const findDevice = (hass, profile, deviceId) => {
   if (deviceId && hass.devices?.[deviceId]) return hass.devices[deviceId];
   return devices.find((d) => profile.isDevice(d, hass));
 };
-/** Unique ids are not in the frontend's entity list; the registry is read once (admins) and shared by all cards. */
-let REG_IDS;
+/** Unique ids are not in the frontend's entity list. Only this integration's entries are read (a few hundred, not the
+ *  whole registry of every entity in the house), once, and shared by all cards; profiles that don't need them skip it. */
+let REG_IDS = PROFILE.uniqueIds ? undefined : new Map();
 let REG_LOAD;
 const uniqueIdOf = (e) => e.unique_id ?? REG_IDS?.get(e.entity_id);
-const loadRegistry = (hass) => (REG_LOAD ??= hass.callWS({ type: 'config/entity_registry/list' })
-  .then((list) => { REG_IDS = new Map(list.map((r) => [r.entity_id, r.unique_id])); })
-  .catch(() => { REG_IDS = new Map(); }));
+const loadRegistry = (hass) => (REG_LOAD ??= (async () => {
+  const ids = Object.values(hass.entities ?? {}).filter((e) => e.platform === PROFILE.integration).map((e) => e.entity_id);
+  try {
+    const got = ids.length ? await hass.callWS({ type: 'config/entity_registry/get_entries', entity_ids: ids }) : {};
+    REG_IDS = new Map(Object.entries(got ?? {}).filter(([, r]) => r).map(([id, r]) => [id, r.unique_id]));
+  } catch (e) {
+    // Older Home Assistant without get_entries: the whole list, as before.
+    try { REG_IDS = new Map((await hass.callWS({ type: 'config/entity_registry/list' })).map((r) => [r.entity_id, r.unique_id])); } catch (e2) { REG_IDS = new Map(); }
+  }
+})());
+/** The device and entities found last time, kept in this browser so the card draws them at once on the next load. */
+const mapCacheKey = (config) => `${PROFILE.tag}:map:${config.device_id ?? 'auto'}`;
 /** Entities of a device, by the key the integration gives them (translation key, or the end of the unique id). */
 const entityMap = (hass, deviceIds, keys) => {
   const out = {};
@@ -379,22 +391,37 @@ class NetCard extends HTMLElement {
     // Dark themes get a lighter accent where the brand colour is too dark to read (see :host([dark]) in the style).
     if (this.hasAttribute('dark') !== !!hass.themes?.darkMode) this.toggleAttribute('dark', !!hass.themes?.darkMode);
     if (!this._config) return;
-    if (!REG_IDS) {
+    if (!REG_IDS && hass.entities && Object.keys(hass.entities).length) {
       if (!this._regWait) { this._regWait = true; loadRegistry(hass).then(() => { this._map = undefined; if (this._hass) this.hass = this._hass; }); }
+      // Meanwhile, what was found last time (only if that device and its entities still exist), so there is no wait.
+      if (!this._map && !this._cacheTried && hass.devices) {
+        this._cacheTried = true;
+        try {
+          const cached = JSON.parse(localStorage.getItem(mapCacheKey(this._config)) || 'null');
+          if (cached && hass.devices[cached.dev] && Object.values(cached.map).every((id) => hass.states[id])) {
+            this._dev = hass.devices[cached.dev];
+            this._map = { ...cached.map, ...(this._config.entities ?? {}) };
+          }
+        } catch (e) { /* nothing kept */ }
+      }
     }
     if (!this._map && REG_IDS && hass.entities && hass.devices) {
       const dev = findDevice(hass, PROFILE, this._config.device_id);
       this._dev = dev;
       const ids = dev ? [dev.id, ...PROFILE.extraDevices(hass, dev)] : [];
-      this._map = { ...entityMap(hass, ids, PROFILE.keys), ...(this._config.entities ?? {}) };
+      const found = entityMap(hass, ids, PROFILE.keys);
+      this._map = { ...found, ...(this._config.entities ?? {}) };
+      try { if (dev) localStorage.setItem(mapCacheKey(this._config), JSON.stringify({ dev: dev.id, map: found })); } catch (e) { /* private mode */ }
     }
     if (!this._built) this._build();
     // Home Assistant hands every card a new hass on each change anywhere in the house; draw again only when one of
-    // this device's entities, or a connected client, changed (the list of what to watch is refreshed every minute).
+    // this device's entities changed, or a connected client while the Clients tab (its client list) is showing.
+    // The list of what to watch is refreshed every minute and when the tab changes.
     const now = Date.now();
-    if (this._map && (!this._watch || now - this._watchAt > 60000)) {
-      this._watch = [...new Set([...Object.values(this._map), ...Object.keys(hass.states).filter((id) => id.startsWith('device_tracker.'))])];
-      this._watchAt = now;
+    if (this._map && (!this._watch || now - this._watchAt > 60000 || this._watchSection !== this._section)) {
+      const clients = this._section === 'clients' ? Object.keys(hass.states).filter((id) => id.startsWith('device_tracker.')) : [];
+      this._watch = [...new Set([...Object.values(this._map), ...clients])];
+      this._watchAt = now; this._watchSection = this._section;
     }
     const prev = this._prevStates;
     this._prevStates = hass.states;
@@ -697,7 +724,9 @@ class NetCard extends HTMLElement {
     this._gauge('ram', g.ram, g.ramSub, 75, 90);
     root.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.s === this._section));
     if (!dev) {
-      const html = `<div class="tile wide"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><div><span class="k">Not found</span><span class="v">${esc(PROFILE.notFound)}</span></div></div>`;
+      const html = !REG_IDS || !this._map
+        ? `<div class="tile wide"><ha-icon icon="mdi:timer-sand"></ha-icon><div><span class="k">Loading</span><span class="v">Finding the device…</span></div></div>`
+        : `<div class="tile wide"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><div><span class="k">Not found</span><span class="v">${esc(PROFILE.notFound)}</span></div></div>`;
       if (root.querySelector('.rows').innerHTML !== html) root.querySelector('.rows').innerHTML = html;
       return;
     }
