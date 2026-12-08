@@ -3,7 +3,7 @@
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=omada-ap-card&category=plugin)
 [![Release](https://img.shields.io/github/v/release/matanmesika/omada-ap-card)](https://github.com/matanmesika/omada-ap-card/releases/latest)
 
-A Home Assistant dashboard card for a **TP-Link Omada access point** (through the [TP-Link Omada Open API](https://github.com/bullitt186/ha-omada-open-api) integration). It shows CPU and memory rings, the access point's connection, its Wi-Fi networks and radios with their switches, the clients per network and band, radio load, firmware with a check for updates, and Locate and Restart buttons.
+A Home Assistant dashboard card for a **TP-Link Omada access point** (through the [TP-Link Omada Open API](https://github.com/bullitt186/ha-omada-open-api) integration). It shows CPU and RAM rings, the access point's connection, its Wi-Fi networks and radios with their switches, the clients per network and band, radio load, firmware with a check for updates, and Locate and Restart buttons.
 
 Everything is found automatically: add the card and pick your access point (or let it find the only one).
 
@@ -15,9 +15,9 @@ Everything is found automatically: add the card and pick your access point (or l
 
 ## Features
 
-**Header:** the access point's name, its firmware and uptime (tap either to open it), and a *Connected* pill. Tap the logo for its device page in Settings, and the picture for the controller (set its address in the editor).
+**Header:** the access point's name, its firmware and uptime (tap either to open it), and an *Online* pill that shows whether the controller can reach it. Tap the logo for its device page in Settings, and the picture for the controller (set its address in the editor).
 
-**Rings:** CPU and memory, coloured by load with your theme's colours, with the number of clients and the current traffic under them.
+**Rings:** CPU and RAM, the same size side by side and coloured by load with your theme's colours, with the traffic right now under them (↓ download under CPU, ↑ upload under RAM).
 
 **Overview:** status, how long it has been connected, its LAN address and the speed now.
 
