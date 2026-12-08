@@ -21,7 +21,7 @@ Everything is found automatically: add the card and pick your access point (or l
 
 **Overview:** status, how long it has been connected, its LAN address and the speed now.
 
-**Wi-Fi:** the networks (Wi-Fi, IoT, Guest; the network's own name shows on hover) with their switches, the 2.4 and 5 GHz radios with their switches, how much airtime each band uses and the interference on it.
+**Wi-Fi:** the networks (Wi-Fi, IoT, Guest; the network's own name shows on hover) with their switches; with the integration's SSID password sensors on, a **Passwords** row (hidden until you tap it: the network, the password with a Copy button and a QR code to scan, drawn in the card itself); the 2.4 and 5 GHz radios with their switches, how much airtime each band uses and the interference on it.
 
 **Clients:** all clients (tap for a list of connected devices, grouped by network, each of which can be told to reconnect), then per network and per band.
 
@@ -64,6 +64,7 @@ section: overview                             # optional: overview | wifi | clie
 ## Requirements
 
 - The [TP-Link Omada Open API](https://github.com/bullitt186/ha-omada-open-api) integration, with a running Omada controller.
+- Optional: the integration's **SSID password sensors** (Options → Site Entity Settings), for the Passwords row.
 
 ## Licence
 
