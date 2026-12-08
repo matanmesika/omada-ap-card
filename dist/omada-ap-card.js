@@ -1,6 +1,6 @@
 // omada-ap-card.js — a Home Assistant card for a TP-Link Omada access point (TP-Link Omada Open API integration).
 (() => {
-const CARD_VERSION = '1.1.0';
+const CARD_VERSION = '1.1.1';
 const STYLE = `
   /* Colours, surfaces, borders, corners and font come from the HA theme; the fallbacks only apply when the theme has none.
      The accent can be set from the theme with --netcard-accent. */
@@ -35,8 +35,9 @@ const STYLE = `
   .board img[hidden] { display: none; }
   .board ha-icon { color: var(--rp-accent); --mdc-icon-size: 72px; }
   .board ha-icon[hidden] { display: none; }
-  .gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .gauge { position: relative; display: grid; justify-items: center; cursor: pointer; }
+  /* Two equal columns: the rings stay the same size whatever the text under them (a long line wraps at its separator). */
+  .gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .gauge { position: relative; display: grid; align-content: start; justify-items: center; min-width: 0; cursor: pointer; }
   .gauge svg { width: 100%; max-width: 132px; overflow: visible; }
   .gauge .track { fill: none; stroke: var(--rp-fill); stroke-width: 9; stroke-linecap: round; }
   .gauge .arc { fill: none; stroke: var(--rp-accent); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .6s ease, stroke .3s; }
@@ -47,7 +48,7 @@ const STYLE = `
   .gauge .val { font-size: 22px; font-weight: 800; fill: var(--rp-text); text-anchor: middle; dominant-baseline: middle; }
   .gauge .unit { font-size: 11px; font-weight: 600; fill: var(--rp-muted); text-anchor: middle; }
   .gauge .lbl { margin-top: -6px; font-size: 13px; font-weight: 700; letter-spacing: .5px; }
-  .gauge .sub { font-size: 12px; color: var(--rp-muted); white-space: nowrap; }
+  .gauge .sub { max-width: 100%; font-size: 12px; line-height: 1.25; color: var(--rp-muted); text-align: center; }
   .tabs { flex: none; display: grid; grid-template-columns: repeat(var(--n, 4), auto); justify-content: stretch; gap: 4px; padding: 4px; border-radius: var(--rp-r); background: var(--rp-fill); }
   .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; min-width: 0; white-space: nowrap; border: 0; border-radius: max(4px, calc(var(--rp-r) - 4px)); color: var(--rp-muted); background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
   .tabs button ha-icon { --mdc-icon-size: 18px; }
@@ -180,7 +181,7 @@ const ssidIndex = (e) => SSID_ORDER.get(e.entity_id);
 const PROFILE = {
   tag: 'omada-ap-card',
   cardName: 'Omada AP Card',
-  description: 'A TP-Link Omada access point: CPU and memory rings, SSIDs and radios you can switch, clients per band, radio load and restart. Tap the photo for the controller.',
+  description: 'A TP-Link Omada access point: CPU and RAM rings, SSIDs and radios you can switch, clients per band, radio load and restart. Tap the photo for the controller.',
   integration: 'omada_open_api',
   accent: '#0c5c5c',
   logo: 'data:image/webp;base64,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',
@@ -188,7 +189,6 @@ const PROFILE = {
   // Entities matched by the end of their unique id: only this integration's registry entries are read for them.
   uniqueIds: false,
   photoAlt: 'Omada access point',
-  ramLabel: 'MEMORY',
   notFound: 'No Omada access point found. Add the TP-Link Omada Open API integration, or pick the access point in the card editor.',
   isDevice: (d, hass) => Object.values(hass.entities).some((e) => e.device_id === d.id && e.platform === 'omada_open_api' && e.translation_key === 'radio_2g'),
   extraDevices: (hass, dev) => {
@@ -221,12 +221,12 @@ const PROFILE = {
   pill: (card) => {
     const s = card._s('status');
     if (!s || !['on', 'off'].includes(s.state)) return undefined;
-    return s.state === 'on' ? { text: 'Connected', icon: 'mdi:access-point-check' } : { text: 'Disconnected', icon: 'mdi:access-point-off', bad: true };
+    return s.state === 'on' ? { text: 'Online', icon: 'mdi:access-point-check' } : { text: 'Offline', icon: 'mdi:access-point-off', bad: true };
   },
   gauges: (card) => {
-    const n = card._n('clients');
-    const rx = card._n('rx');
-    return { cpu: card._n('cpu'), cpuSub: n !== undefined ? plural(n, 'client') : '', ram: card._n('ram'), ramSub: rx !== undefined ? `↓ ${mbsText(rx)}` : '' };
+    // Traffic right now: download under the first ring, upload under the second, one short line each.
+    const rx = card._n('rx'), tx = card._n('tx');
+    return { cpu: card._n('cpu'), cpuSub: rx !== undefined ? `↓ ${mbsText(rx)}` : '', ram: card._n('ram'), ramSub: tx !== undefined ? `↑ ${mbsText(tx)}` : '' };
   },
   // Same four sections, in the same order, as the router card: Overview · Wi-Fi · Clients · System.
   sections: [
@@ -491,7 +491,6 @@ const uptimeText = (seconds) => {
 const mbsText = (v) => (v === undefined ? '—' : v < 1 ? `${Math.round(v * 1000)} kB/s` : `${round(v, 1)} MB/s`);
 /** Link speed in Mbit/s → "1 Gbps" / "100 Mbps". */
 const level = (value, warn, danger) => (value === undefined ? '' : value >= danger ? 'danger' : value >= warn ? 'warn' : '');
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const R = 40, CIRC = 2 * Math.PI * R, ARC = CIRC * 0.75;
 const gaugeSvg = () => `<svg viewBox="0 0 100 92"><circle class="track" cx="50" cy="50" r="${R}" stroke-dasharray="${ARC} ${CIRC}" transform="rotate(135 50 50)"/><circle class="arc" cx="50" cy="50" r="${R}" stroke-dasharray="${ARC} ${CIRC}" stroke-dashoffset="${ARC}" transform="rotate(135 50 50)"/><text class="val" x="50" y="48">—</text><text class="unit" x="50" y="66">%</text></svg>`;
@@ -744,7 +743,8 @@ class NetCard extends HTMLElement {
     const v = value === undefined ? undefined : Math.max(0, Math.min(100, value));
     el.querySelector('.arc').setAttribute('stroke-dashoffset', String(v === undefined ? ARC : ARC * (1 - v / 100)));
     el.querySelector('.val').textContent = v === undefined ? '—' : String(Math.round(value));
-    el.querySelector('.sub').textContent = sub ?? '';
+    // Words of a value stay together ("4.4 GB"); a too-long line breaks only after a / or · separator.
+    el.querySelector('.sub').textContent = String(sub ?? '').replace(/ /g, '\u00a0').replace(/\u00a0([/·])\u00a0/g, '\u00a0$1 ');
     el.className = `gauge ${value === undefined ? '' : level(value, warn, danger) || 'ok'}`;
   }
 
