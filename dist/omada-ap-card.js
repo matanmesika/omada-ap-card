@@ -1,6 +1,6 @@
 // omada-ap-card.js — a Home Assistant card for a TP-Link Omada access point (TP-Link Omada Open API integration).
 (() => {
-const CARD_VERSION = '1.1.2';
+const CARD_VERSION = '1.1.3';
 const STYLE = `
   /* Colours, surfaces, borders, corners and font come from the HA theme; the fallbacks only apply when the theme has none.
      The accent can be set from the theme with --netcard-accent. */
@@ -287,8 +287,15 @@ const PROFILE = {
         // Tap for who is connected, by network.
         (() => { const cl = c._clientList(); return { icon: 'mdi:devices', k: 'All clients', v: v('clients'), role: 'clients', wide: true, pop: cl.count ? { id: 'clients', title: 'Connected devices', sub: `${cl.count} listed`, rows: cl.rows } : undefined }; })(),
         { group: 'By network' },
-        { icon: 'mdi:wifi', k: 'Wi-Fi', v: v('wireless'), role: 'wireless' },
-        { icon: 'mdi:account-multiple-outline', k: 'Guests', v: v('guest'), role: 'guest' },
+        // Each network: how many are on it, and tap for who (from the clients Omada tracks; the counts sensors otherwise).
+        ...(() => {
+          const listed = c._clientList().count > 0;
+          return [['main', 'mdi:wifi', 'Wi-Fi', 'wireless'], ['iot', 'mdi:home-automation', 'IoT', undefined], ['guest', 'mdi:account-multiple-outline', 'Guests', 'guest']].map(([kind, icon, k, role]) => {
+            if (!listed) return role && { icon, k, v: v(role), role };
+            const cl = c._clientList(kind);
+            return { icon, k, v: String(cl.count), role: role ?? 'clients', pop: cl.count ? { id: 'clients', title: `${k} devices`, sub: `${cl.count} connected`, rows: cl.rows } : undefined };
+          });
+        })(),
         bands.length && { group: 'By band' }, ...bands,
       ];
     } },
@@ -832,7 +839,7 @@ class NetCard extends HTMLElement {
    * The router lists the clients its integration tracks; a client it sees on the cable from the access point is shown
    * with the access point's network, found by its address. The access point lists the clients Omada tracks.
    */
-  _clientList() {
+  _clientList(only) {
     const states = this._hass?.states ?? {};
     const all = Object.values(states).filter((s) => s.entity_id.startsWith('device_tracker.') && s.state === 'home');
     const kindOf = (net) => /guest/i.test(net ?? '') ? 'guest' : /iot/i.test(net ?? '') ? 'iot' : /wired/i.test(net ?? '') ? 'wired' : 'main';
@@ -858,6 +865,7 @@ class NetCard extends HTMLElement {
       const dev = this._dev, mine = omada.filter((s) => [dev?.name_by_user, dev?.name, dev?.model].some((n) => n && String(n).toLowerCase().includes(String(s.attributes.connected_ap).toLowerCase())));
       list = (mine.length ? mine : omada).map((s) => ({ kind: kindOf(s.attributes.ssid), entity: s.entity_id, k: name(s), v: [s.attributes.ip, band(s.attributes.band)].filter(Boolean).join(' · '), rc: reconnectOf(s.entity_id) }));
     }
+    if (only) list = list.filter((c) => c.kind === only);  // one network's clients (the By network tiles)
     const order = ['main', 'iot', 'guest', 'ap', 'wired'];
     const rows = [];
     for (const kind of order) {
