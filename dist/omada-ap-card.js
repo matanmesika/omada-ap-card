@@ -1,6 +1,6 @@
 // omada-ap-card.js — a Home Assistant card for a TP-Link Omada access point (TP-Link Omada Open API integration).
 (() => {
-const CARD_VERSION = '1.1.3';
+const CARD_VERSION = '1.1.4';
 const STYLE = `
   /* Colours, surfaces, borders, corners and font come from the HA theme; the fallbacks only apply when the theme has none.
      The accent can be set from the theme with --netcard-accent. */
@@ -206,10 +206,12 @@ const PROFILE = {
     c24: tk('clients_2g'), c5: tk('clients_5g'), c52: tk('clients_5g2'), c6: tk('clients_6g'),
     uptime: tk('uptime'), ip: tk('device_ip'), detail: tk('detail_status'), status: tk('status', 'binary_sensor'),
     rx: tk('rx_activity'), tx: tk('tx_activity'), link: tk('link_speed'), uplink: tk('uplink_device'),
-    led: tk('ap_led'), radio24: tk('radio_2g'), radio5: tk('radio_5g'),
+    led: tk('ap_led'), radio24: tk('radio_2g'), radio5: tk('radio_5g'), radio52: tk('radio_5g2'), radio6: tk('radio_6g'),
     ssid0: ssid(0), ssid1: ssid(1), ssid2: ssid(2), ssid3: ssid(3), ssid4: ssid(4), ssid5: ssid(5),
     tx24: tk('radio_tx_util_2g'), rx24: tk('radio_rx_util_2g'), int24: tk('radio_inter_util_2g'), busy24: tk('radio_busy_util_2g'),
     tx5: tk('radio_tx_util_5g'), rx5: tk('radio_rx_util_5g'), int5: tk('radio_inter_util_5g'), busy5: tk('radio_busy_util_5g'),
+    tx52: tk('radio_tx_util_5g2'), rx52: tk('radio_rx_util_5g2'), int52: tk('radio_inter_util_5g2'), busy52: tk('radio_busy_util_5g2'),
+    tx6: tk('radio_tx_util_6g'), rx6: tk('radio_rx_util_6g'), int6: tk('radio_inter_util_6g'), busy6: tk('radio_busy_util_6g'),
     firmware: tk('firmware', 'update'), reboot: tk('reboot', 'button'), locate: tk('locate', 'button'),
   },
   labels: { device_id: 'Access point', url: 'Admin page address (opened from the photo), e.g. https://192.168.0.23:8043', name: 'Name (default: the access point model)', section: 'Section shown first' },
@@ -275,13 +277,18 @@ const PROFILE = {
         { group: 'Networks' }, ...nets,
         pwt.length && { group: 'Passwords' }, ...pwt,
         { group: 'Radios' },
+        // Tri-band and Wi-Fi 6E / 7 access points also have a second 5 GHz and a 6 GHz radio; each shows when the AP has it.
         sw('radio24', 'mdi:radio-tower', '2.4 GHz radio'), sw('radio5', 'mdi:radio-tower', '5 GHz radio'),
-        util('24', '2.4 GHz'), util('5', '5 GHz'), intf('24', '2.4 GHz'), intf('5', '5 GHz'),
+        sw('radio52', 'mdi:radio-tower', '5 GHz (2) radio'), sw('radio6', 'mdi:radio-tower', '6 GHz radio'),
+        util('24', '2.4 GHz'), util('5', '5 GHz'), util('52', '5 GHz (2)'), util('6', '6 GHz'),
+        intf('24', '2.4 GHz'), intf('5', '5 GHz'), intf('52', '5 GHz (2)'), intf('6', '6 GHz'),
       ];
     } },
     { id: 'clients', label: 'Clients', icon: 'mdi:devices', tiles: (c) => {
       const v = (r) => { const n = c._n(r); return n === undefined ? '—' : String(Math.round(n)); };
-      const band = (role, k) => c._map[role] && (c._n(role) > 0 || role === 'c24' || role === 'c5') && { icon: 'mdi:wifi', k, v: v(role), role };
+      // A band shows when it has clients, or when the AP has that radio (2.4 and 5 GHz always).
+      const radioOf = { c52: 'radio52', c6: 'radio6' };
+      const band = (role, k) => c._map[role] && (c._n(role) > 0 || role === 'c24' || role === 'c5' || !!c._map[radioOf[role]]) && { icon: 'mdi:wifi', k, v: v(role), role };
       const bands = [band('c24', '2.4 GHz'), band('c5', '5 GHz'), band('c52', '5 GHz (2)'), band('c6', '6 GHz')].filter(Boolean);
       return [
         // Tap for who is connected, by network.
