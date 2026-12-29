@@ -98,8 +98,8 @@ const STYLE = `
   :host .pop { top: 50%; bottom: auto; max-height: calc(100% - 24px); box-sizing: border-box; transform: translateY(-50%); animation: net-pop-in .22s ease-out; }
   @keyframes net-pop-in { from { opacity: 0; } to { opacity: 1; } } /* a fade only: nothing grows or moves after it appears */
   :host .pop-list { flex: 0 1 auto; }
-  :host .pop[data-pop="clients"] { height: min(calc(100% - 24px), 380px); }
-  :host .pop[data-pop="clients"] .pop-list { flex: 1 1 auto; }
+  :host .pop[data-pop^="clients"] { height: min(calc(100% - 24px), 380px); }
+  :host .pop[data-pop^="clients"] .pop-list { flex: 1 1 auto; }
   .pop-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .pop-head b { font-size: 15px; }
   .pop-head small { margin-inline-start: auto; color: var(--rp-muted); font-size: 12px; white-space: nowrap; }
@@ -349,7 +349,7 @@ const PROFILE = {
       const bands = [band('c24', '2.4 GHz'), band('c5', '5 GHz'), band('c52', '5 GHz (2)'), band('c6', '6 GHz')].filter(Boolean);
       return [
         // Tap for who is connected, by network.
-        (() => { const cl = c._clientList(); return { icon: 'mdi:devices', k: 'All clients', v: v('clients'), role: 'clients', wide: true, pop: cl.count ? { id: 'clients', title: 'Connected devices', sub: `${cl.count} listed`, rows: cl.rows } : undefined }; })(),
+        (() => { const cl = c._clientList(); return { icon: 'mdi:devices', k: 'All clients', v: v('clients'), role: 'clients', wide: true, pop: cl.count ? { id: 'clients_all', title: 'Connected devices', sub: `${cl.count} listed`, rows: cl.rows } : undefined }; })(),
         { group: 'By network' },
         // Each network: how many are on it, and tap for who (from the clients Omada tracks; the counts sensors otherwise).
         ...(() => {
@@ -357,7 +357,7 @@ const PROFILE = {
           return [['main', 'mdi:wifi', 'Wi-Fi', 'wireless'], ['iot', 'mdi:home-automation', 'IoT', undefined], ['guest', 'mdi:account-multiple-outline', 'Guests', 'guest']].map(([kind, icon, k, role]) => {
             if (!listed) return role && { icon, k, v: v(role), role };
             const cl = c._clientList(kind);
-            return { icon, k, v: String(cl.count), role: role ?? 'clients', pop: cl.count ? { id: 'clients', title: `${k} devices`, sub: `${cl.count} connected`, rows: cl.rows } : undefined };
+            return { icon, k, v: String(cl.count), role: role ?? 'clients', pop: cl.count ? { id: `clients_${kind}`, title: `${k} devices`, sub: `${cl.count} connected`, rows: cl.rows } : undefined };
           });
         })(),
         bands.length && { group: 'By band' }, ...bands,
