@@ -25,7 +25,9 @@ Everything is found automatically: add the card and pick your access point (or l
 
 **Clients:** all clients (tap for a list of connected devices, grouped by network, each of which can be told to reconnect), then per network (Wi-Fi, IoT, Guests: tap one for the devices on that network only) and per band.
 
-**System:** the status light, Locate (blinks the light) and Restart (tap twice), and, last, the firmware: tap it for its update, or **Check for updates** next to it (it becomes **Install update**, tapped twice, when one is waiting).
+**System:** the status light, Locate (blinks the light) and Restart (tap twice), **Schedules**, and, last, the firmware: tap it for its update, or **Check for updates** next to it (it becomes **Install update**, tapped twice, when one is waiting).
+
+**Schedules:** under System. Restart the access point, or install its firmware update, on the days and at the time you pick (no days means once, at the next time it comes round). A firmware update schedule runs only when an update is waiting. Each schedule can be switched off and on, changed or deleted (tap the bin twice) from the list.
 
 **Look:** colours, borders and radius come from your theme (on a dark theme the accent is a lighter teal, so it stays readable); everything you can tap glows on hover. Labels shrink a little rather than being cut off. The router and access point cards on one page take the same height so they line up. Set `--netcard-accent` in a theme or card-mod to change the accent.
 
@@ -59,12 +61,14 @@ section: overview                             # optional: overview | wifi | clie
 | `url` | none | The page the picture opens. |
 | `name` | the model | The card's title. |
 | `section` | `overview` | The tab shown first. |
+| `schedule_tag` | `access_point` | The tag the card's schedules carry in the Scheduler, so it lists only its own. Give each card its own tag when you have more than one access point. |
 | `entities` | found automatically | Override one of the entities the card found, by its role (for example `ip: sensor.my_ap_address`). |
 
 ## Requirements
 
 - The [TP-Link Omada Open API](https://github.com/bullitt186/ha-omada-open-api) integration, with a running Omada controller.
 - Optional: the integration's **SSID password sensors** (Options → Site Entity Settings), for the Passwords row.
+- Optional: the [Scheduler](https://github.com/nielsfaber/scheduler-component) integration, for Schedules.
 
 ## Licence
 
