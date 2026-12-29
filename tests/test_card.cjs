@@ -30,7 +30,7 @@ const fakeCard = (states) => {
 const tiles = (id, card) => PROFILE.sections.find((s) => s.id === id).tiles(card).filter(Boolean);
 const keys = (list) => list.map((t) => t.k).filter(Boolean);
 
-test('version is 1.1.4', () => assert.match(source, /CARD_VERSION = '1\.1\.4'/));
+test('version is 1.2.0', () => assert.match(source, /CARD_VERSION = '1\.2\.0'/));
 
 test('a Wi-Fi 6E / 7 access point shows its 6 GHz radio, airtime and interference', () => {
   const c = fakeCard({ radio24: 'on', radio5: 'on', radio6: 'off', tx24: 5, rx24: 3, tx5: 10, rx5: 4, tx6: 2, rx6: 1, int24: 20, int5: 8, int6: 1, c24: 3, c5: 6, c6: 0 });
@@ -66,4 +66,19 @@ test('the entity map finds the 6 GHz and second 5 GHz switches and load sensors'
   assert.ok(PROFILE.keys.radio52(ent('radio_5g2', 'switch.ap_5g2')));
   assert.ok(PROFILE.keys.tx6(ent('radio_tx_util_6g', 'sensor.a')) && PROFILE.keys.int6(ent('radio_inter_util_6g', 'sensor.b')));
   assert.ok(PROFILE.keys.rx52(ent('radio_rx_util_5g2', 'sensor.c')));
+});
+
+test('every clients tile opens its own list', () => {
+  // Clients on the main Wi-Fi and on the guest network: "All clients", "Wi-Fi" and "Guests" each get their own pop-up.
+  const c = fakeCard({ clients: 3, wireless: 2, guest: 1, c24: 1, c5: 2 });
+  const rows = { main: [{ k: 'Phone' }, { k: 'Laptop' }], guest: [{ k: 'Visitor' }] };
+  c._clientList = (only) => { const r = only ? rows[only] ?? [] : [...rows.main, ...rows.guest]; return { count: r.length, rows: r }; };
+  const pops = tiles('clients', c).filter((t) => t.pop).map((t) => t.pop);
+  const ids = [...pops].map((p) => p.id);
+  assert.deepEqual(ids, ['clients_all', 'clients_main', 'clients_guest']);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(pops.find((p) => p.id === 'clients_all').rows.length, 3);
+  assert.equal(pops.find((p) => p.id === 'clients_main').title, 'Wi-Fi devices');
+  // The pop-up size rule matches all of them.
+  assert.match(source, /\.pop\[data-pop\^="clients"\] \{ height:/);
 });
