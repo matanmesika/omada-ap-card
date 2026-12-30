@@ -1,6 +1,6 @@
 # Omada AP Card
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=matanmesika&repository=omada-ap-card&category=plugin)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://www.hacs.xyz/)
 [![Release](https://img.shields.io/github/v/release/matanmesika/omada-ap-card)](https://github.com/matanmesika/omada-ap-card/releases/latest)
 
 A Home Assistant dashboard card for a **TP-Link Omada access point** (through the [TP-Link Omada Open API](https://github.com/bullitt186/ha-omada-open-api) integration). It shows CPU and RAM rings, the access point's connection, its Wi-Fi networks and radios with their switches, the clients per network and band, radio load, firmware with a check for updates, and Locate and Restart buttons.
@@ -35,9 +35,9 @@ Everything is found automatically: add the card and pick your access point (or l
 
 ### HACS (recommended)
 
-1. Open HACS, then the three-dot menu → **Custom repositories**.
-2. Add `https://github.com/matanmesika/omada-ap-card` with the type **Dashboard**.
-3. Install **Omada AP Card** and reload the browser.
+1. Open HACS and search for **Omada AP Card**.
+2. Select the card and install it.
+3. Reload the browser.
 
 ### Manual
 
